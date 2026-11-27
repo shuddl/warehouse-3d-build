@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "shuddl Spatial Control Plane",
+      "hasCanvas": false,
+      "bodyTextLen": 1516,
+      "bodyTextHash": "e3df2ec337006f3c99cc1a5a0ea108b9ed1dabcbf6500ba074b908a3a119ff35",
+      "bodyTextPrefix": "Receiving Dock 4 Charger C2 Spine Aisle 1 Aisle 2 Aisle 3 Aisle ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "shuddl Spatial Control Plane",
+      "hasCanvas": false,
+      "bodyTextLen": 302,
+      "bodyTextHash": "982139ba7fe8763307b434081bf0650edf053d6f2f03bf241807d3ea1bd70bfc",
+      "bodyTextPrefix": "Receiving Dock 4 Charger C2 Spine Aisle 1 Aisle 2 Aisle 3 Aisle ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
