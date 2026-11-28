@@ -12,6 +12,7 @@ import {
   type Derived,
   type MachineId,
 } from "@/lib/scenario";
+import { BriefForm } from "@/components/pitch/landing";
 import { useScenario } from "@/lib/scenario-store";
 
 const RAIL: Record<MachineId, string> = {
@@ -25,20 +26,26 @@ const MACHINES = Object.keys(RAIL) as MachineId[];
 
 type InspectProps = { kind: MachineId; rack: number | null };
 
-function useClock() {
+function useClock(cue: number | null) {
   useEffect(() => {
     (window as Window & { __shuddlStore?: typeof useScenario }).__shuddlStore = useScenario;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mark = (reduced: boolean) => {
       document.documentElement.dataset.motion = reduced ? "reduce" : "full";
     };
-    if (media.matches) {
-      useScenario.getState().setReduced(true);
-      mark(true);
-    } else {
-      mark(false);
-      useScenario.getState().play();
-    }
+    const reduced = media.matches;
+    useScenario.setState({
+      t: cue ?? 0,
+      playing: false,
+      follow: true,
+      altitude: "floor",
+      inspected: null,
+      rack: null,
+      lookAt: null,
+      reducedMotion: reduced,
+    });
+    mark(reduced);
+    if (!reduced && cue === null) useScenario.getState().play();
     const onPreference = () => {
       useScenario.getState().setReduced(media.matches);
       mark(media.matches);
@@ -102,7 +109,7 @@ function useClock() {
       media.removeEventListener("change", onPreference);
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [cue]);
 }
 
 function receiptReady(d: Derived): boolean {
@@ -140,7 +147,7 @@ function Receipt({ d }: { d: Derived }) {
       <p className="font-mono text-xs tracking-widest text-amber uppercase">Simulated receipt</p>
       <p className="mt-1 text-lg text-paper">TR-8841-N4</p>
       <p className="text-sm text-sage">WO-8841 · 14 racks · Dock 4 to Bay B · Aisle 4</p>
-      <p className="mt-2 text-sm text-paper">Not a NetSuite transaction. Nothing was written. No system of record was called.</p>
+      <p className="mt-2 text-sm text-paper">Sealed in the simulation, only because every check passed.</p>
     </div>
   );
 }
@@ -298,6 +305,10 @@ function Notes() {
           <Dialog.Title className="text-xl">What this simulation is</Dialog.Title>
           <div className="mt-3 flex flex-col gap-3 text-sm leading-relaxed text-sage">
             <p className="text-paper">
+              This is one example of the method, not the firm and not a client. You can walk a workflow,
+              inspect an interruption, and watch the outcome stay unavailable until the checks pass.
+            </p>
+            <p className="text-paper">
               This walkthrough is a scripted night shift, not a live facility and not a shipped control plane.
               The clock, the active step, every machine pose, and every status line are derived from one
               scenario time. They cannot contradict each other because nothing else is allowed to invent a
@@ -311,15 +322,13 @@ function Notes() {
             <p>
               KEEL-07 is the yard EV that moves the racks. ATLAS-2 is the dual-arm manipulator that places
               them. IRIS-4 is the inspection drone. The cart in Aisle 3 is why the route changes. Proof of
-              completion is the six-line packet, and the simulated receipt is drawn only when that packet is
-              full. Nothing here calls NetSuite.
+              completion is the six-line packet, and the receipt is drawn only when that packet is full.
             </p>
-            <p className="text-paper">For a production spatial control plane, the scene would have to change in five ways:</p>
+            <p className="text-paper">For a production spatial control plane, the scene would have to change in four ways:</p>
             <ol className="list-decimal pl-5">
               <li>Replace this authored floor and the scripted joints with the site’s survey and real machine kinematics.</li>
               <li>Replace the script with telemetry, and keep a single derived state so the picture and the labels still cannot disagree.</li>
               <li>Feed simulated history, predicted paths, and proposed changes from separate sources instead of one authored route.</li>
-              <li>Gate the real NetSuite write on the proof packet: drone identity match, manipulator place confirmation, and the geofence.</li>
               <li>Keep reduced motion, and keep the inspection orbit from moving the floor camera or the clock.</li>
             </ol>
             <p>Playback runs at 48× scenario time unless reduced motion is on. Then the walkthrough steps, and the view snaps. The poses at each step still show who is carrying, placing, and verifying.</p>
@@ -380,8 +389,8 @@ function MachineSwitch() {
   );
 }
 
-export function Overlay() {
-  useClock();
+export function Overlay({ cue = null }: { cue?: number | null }) {
+  useClock(cue);
   const t = useScenario((s) => s.t);
   const playing = useScenario((s) => s.playing);
   const reduced = useScenario((s) => s.reducedMotion);
@@ -393,8 +402,11 @@ export function Overlay() {
   const setT = useScenario((s) => s.setT);
   const setReduced = useScenario((s) => s.setReduced);
   const setFollow = useScenario((s) => s.setFollow);
+  const setAltitude = useScenario((s) => s.setAltitude);
+  const altitude = useScenario((s) => s.altitude);
   const stepBy = useScenario((s) => s.stepBy);
   const [readOpen, setReadOpen] = useState(false);
+  const [briefOpen, setBriefOpen] = useState(false);
   const [Stage, setStage] = useState<ComponentType<InspectProps> | null>(null);
   const seen = useRef<string | null>(null);
   const d = derive(t);
@@ -418,36 +430,74 @@ export function Overlay() {
 
   useEffect(() => {
     const key = inspected ? `${inspected}:${rack ?? ""}` : null;
-    if (key && key !== seen.current && window.matchMedia("(max-width: 767px)").matches) setReadOpen(true);
+    if (key && key !== seen.current && window.matchMedia("(max-width: 767px)").matches) {
+      setReadOpen(true);
+      setBriefOpen(false);
+    }
     seen.current = key;
   }, [inspected, rack]);
 
   return (
     <>
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-start justify-between gap-3 p-3 md:p-4">
-        <div className="pointer-events-auto min-w-0">
-          <p className="font-mono text-xs tracking-widest text-amber uppercase">Simulation</p>
-          <h1 className="text-xl leading-none text-paper md:text-2xl">shuddl</h1>
-          <p className="mt-1 text-sm text-sage">Facility N-4 · night shift</p>
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-50 flex items-start justify-between gap-3 p-3 md:p-5">
+        <div className="pointer-events-auto panel w-[min(26rem,calc(100%-4.5rem))] p-4 md:p-5">
+          {briefOpen ? (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-mono text-xs tracking-widest text-sage uppercase">The brief</p>
+                <button type="button" className="inline-flex h-11 items-center text-sm text-paper" onClick={() => setBriefOpen(false)}>
+                  Back
+                </button>
+              </div>
+              <div className="panel-scroll mt-3 max-h-[min(28rem,calc(100dvh-16rem))] overflow-y-auto pr-1">
+                <BriefForm />
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="font-mono text-xs tracking-widest text-amber uppercase">Get this built · 60 days</p>
+              <h1 className="mt-2 text-2xl leading-tight text-paper md:text-3xl">
+                If what you need right now is someone to get this built.
+              </h1>
+              <ol className="mt-4 hidden flex-col gap-1.5 text-sm text-paper sm:flex">
+                <li>
+                  <span className="mr-2 font-mono text-xs text-sage">01</span>
+                  Scope it from the posting.
+                </li>
+                <li>
+                  <span className="mr-2 font-mono text-xs text-sage">02</span>
+                  Build it with your team.
+                </li>
+                <li>
+                  <span className="mr-2 font-mono text-xs text-sage">03</span>
+                  Leave it owned. The seat stays yours.
+                </li>
+              </ol>
+              <p className="mt-3 text-sm leading-normal text-sage sm:hidden">Scope it. Build it with your team. Leave it owned.</p>
+              <p className="mt-3 text-sm leading-normal text-sage">
+                The floor is a labeled example of that rule. The receipt waits until the proof is complete. Not a product. Not a client.
+              </p>
+              <button
+                type="button"
+                className="mt-4 inline-flex min-h-11 w-full items-center justify-center bg-paper px-3 py-2 text-center text-sm text-ink sm:w-auto"
+                onClick={() => {
+                  setBriefOpen(true);
+                  setReadOpen(false);
+                }}
+              >
+                Share your job posting or project brief
+              </button>
+              <p className="mt-2 text-sm text-sage">The brief stays on this device. Nothing is sent.</p>
+            </>
+          )}
         </div>
-        <div className="pointer-events-auto flex flex-col items-end gap-2">
-          <p className="font-mono text-xl text-paper tabular-nums md:text-2xl">{d.clock}</p>
-          <p className="font-mono text-xs text-sage tabular-nums">
-            scenario {d.elapsed}
-            {playing && !reduced ? " · 48×" : reduced ? " · stepped" : ""}
-          </p>
-          <button
-            type="button"
-            aria-pressed={reduced}
-            className={`inline-flex h-11 items-center px-3 text-sm ${reduced ? "bg-paper text-ink" : "text-sage"}`}
-            onClick={() => setReduced(!reduced)}
-          >
-            Reduced motion
-          </button>
-        </div>
+        <p className="pointer-events-none pt-1 text-right font-mono text-xs tracking-widest text-sage uppercase">
+          Simulation
+          <span className="mt-1 block text-lg text-paper tabular-nums normal-case md:text-2xl">{d.clock}</span>
+        </p>
       </header>
 
-      <aside className="absolute top-28 right-4 bottom-56 z-30 hidden w-80 md:block">
+      <aside className={`absolute top-28 right-4 bottom-56 z-30 w-80 ${inspected && !briefOpen ? "hidden md:block" : "hidden"}`}>
         <div className="panel flex h-full min-h-0 flex-col">
           <div className="border-b border-line p-3">
             <MachineSwitch />
@@ -470,7 +520,7 @@ export function Overlay() {
             <div className="min-w-0">
               <p className="font-mono text-xs text-sage">
                 {d.step.kicker} / 09 · proof {proofMet}/6
-                {ready ? "" : " · receipt sealed"}
+                {ready ? " · receipt sealed" : " · receipt waiting"}
               </p>
               <p className="truncate text-sm text-paper">{d.step.title}</p>
             </div>
@@ -503,7 +553,7 @@ export function Overlay() {
 
           {ready ? (
             <p role="status" className="text-sm text-paper">
-              Simulated receipt TR-8841-N4 is showing. No NetSuite call was made.
+              Receipt TR-8841-N4 is sealed. Scrub backward and it leaves with the checks.
             </p>
           ) : null}
           {withdrawn ? (
@@ -561,7 +611,7 @@ export function Overlay() {
             }}
           />
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto">
             <button
               type="button"
               className="inline-flex h-11 w-11 items-center justify-center bg-paper text-ink"
@@ -594,11 +644,58 @@ export function Overlay() {
             </button>
             <button
               type="button"
+              className="inline-flex h-11 shrink-0 items-center px-3 text-sm text-sage"
+              onClick={() => {
+                pause();
+                setAltitude("floor");
+                setT(2040);
+              }}
+            >
+              Blockage
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-11 shrink-0 items-center px-3 text-sm text-sage"
+              onClick={() => {
+                pause();
+                setAltitude("floor");
+                const post = STEPS.find((step) => step.id === "post");
+                setT(post ? post.start + (post.end - post.start) * 0.55 : 3972);
+              }}
+            >
+              Receipt
+            </button>
+            <button
+              type="button"
+              aria-pressed={altitude === "facility"}
+              className={`inline-flex h-11 shrink-0 items-center px-3 text-sm ${altitude === "facility" ? "bg-paper text-ink" : "text-sage"}`}
+              onClick={() => setAltitude("facility")}
+            >
+              Facility
+            </button>
+            <button
+              type="button"
+              aria-pressed={altitude === "floor"}
+              className={`inline-flex h-11 shrink-0 items-center px-3 text-sm ${altitude === "floor" ? "bg-paper text-ink" : "text-sage"}`}
+              onClick={() => setAltitude("floor")}
+            >
+              Floor
+            </button>
+            <button
+              type="button"
               aria-pressed={follow}
-              className={`inline-flex h-11 items-center px-3 text-sm ${follow ? "bg-paper text-ink" : "text-sage"}`}
+              className={`inline-flex h-11 shrink-0 items-center px-3 text-sm ${follow ? "bg-paper text-ink" : "text-sage"}`}
               onClick={() => setFollow(!follow)}
             >
               Follow
+            </button>
+            <button
+              type="button"
+              aria-pressed={reduced}
+              className={`inline-flex h-11 items-center px-3 text-sm ${reduced ? "bg-paper text-ink" : "text-sage"}`}
+              onClick={() => setReduced(!reduced)}
+            >
+              Stepped
             </button>
             <p className="hidden min-w-0 flex-1 truncate text-sm text-sage md:block">{d.ev.status}</p>
           </div>

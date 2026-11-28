@@ -8,6 +8,7 @@ type ScenarioStore = {
   inspected: MachineId | null;
   rack: number | null;
   follow: boolean;
+  altitude: "floor" | "facility";
   lookAt: FocusId | null;
   lookN: number;
   setT: (t: number) => void;
@@ -18,6 +19,7 @@ type ScenarioStore = {
   setInspected: (id: MachineId | null) => void;
   setRack: (index: number | null) => void;
   setFollow: (value: boolean) => void;
+  setAltitude: (altitude: "floor" | "facility") => void;
   look: (id: FocusId) => void;
   stepBy: (dir: -1 | 1) => void;
 };
@@ -29,6 +31,7 @@ export const useScenario = create<ScenarioStore>((set, get) => ({
   inspected: null,
   rack: null,
   follow: true,
+  altitude: "floor",
   lookAt: null,
   lookN: 0,
   setT: (t) => set({ t: Math.min(DURATION, Math.max(0, t)) }),
@@ -56,6 +59,7 @@ export const useScenario = create<ScenarioStore>((set, get) => ({
     })),
   setRack: (rack) => set({ rack, inspected: rack === null ? null : "racks" }),
   setFollow: (follow) => set(follow ? { follow, lookAt: null } : { follow }),
+  setAltitude: (altitude) => set({ altitude, follow: true, lookAt: null }),
   look: (id) => set((s) => ({ follow: false, lookAt: id, lookN: s.lookN + 1 })),
   stepBy: (dir) =>
     set((s) => {

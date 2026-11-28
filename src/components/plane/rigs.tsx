@@ -288,17 +288,17 @@ export function RackVisual({ index }: { index: number }) {
     if (rack.tone === "moving") {
       lampMat.color.set(palette.amber);
       lampMat.emissive.set(palette.amber);
-      lampMat.emissiveIntensity = 0.75;
+      lampMat.emissiveIntensity = 1.6;
       skirtMat.color.set(palette.amber);
     } else if (rack.tone === "verified") {
       lampMat.color.set(palette.paper);
-      lampMat.emissive.set(palette.amber);
-      lampMat.emissiveIntensity = 0.55;
-      skirtMat.color.set(palette.sage);
+      lampMat.emissive.set(palette.paper);
+      lampMat.emissiveIntensity = 2.2;
+      skirtMat.color.set(palette.paper);
     } else if (rack.tone === "placed") {
       lampMat.color.set(palette.sage);
       lampMat.emissive.set(palette.sage);
-      lampMat.emissiveIntensity = 0.3;
+      lampMat.emissiveIntensity = 1.1;
       skirtMat.color.set(palette.sage);
     } else {
       lampMat.color.set(palette.sage);
@@ -342,8 +342,8 @@ export function RackVisual({ index }: { index: number }) {
         <planeGeometry args={[0.42, 0.2]} />
         <meshBasicMaterial map={plate} toneMapped={false} />
       </mesh>
-      <mesh position={[0, 2.02, 0]}>
-        <boxGeometry args={[0.12, 0.06, 0.12]} />
+      <mesh position={[0, 2.08, 0]}>
+        <sphereGeometry args={[0.07, 12, 12]} />
         <meshStandardMaterial ref={lamp} color={palette.sage} emissive={palette.sage} emissiveIntensity={0} />
       </mesh>
     </group>

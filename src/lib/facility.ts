@@ -27,6 +27,7 @@ export const VIEW = { minX: -32, maxX: 34, minZ: -12, maxZ: 26 };
 export type Shot = { px: number; py: number; pz: number; tx: number; ty: number; tz: number };
 
 export const OPENING_SHOT: Shot = { px: -14.6, py: 1.62, pz: 9.6, tx: -23.4, ty: 1.05, tz: 3.4 };
+export const FACILITY_SHOT: Shot = { px: -8, py: 24, pz: 30, tx: 2, ty: 0.2, tz: 8 };
 
 function chase(subject: Vec, heading: number, back: number, side: number, ahead: number, aimY: number): Shot {
   const fx = Math.sin(heading);
@@ -44,7 +45,8 @@ function chase(subject: Vec, heading: number, back: number, side: number, ahead:
 }
 
 /** Eye-height shots. The clock picks the subject; it does not invent a second timeline. */
-export function floorShot(d: Derived): Shot {
+export function floorShot(d: Derived, altitude: "floor" | "facility" = "floor"): Shot {
+  if (altitude === "facility") return FACILITY_SHOT;
   const id = d.step.id;
   if (id === "order" || id === "release") return OPENING_SHOT;
   if (id === "haul" || id === "reroute") return chase(d.ev, d.ev.heading, 6.2, 3.6, 2.4, 0.85);

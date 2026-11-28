@@ -124,9 +124,9 @@ export const STEPS: readonly Step[] = [
     start: 3840,
     end: 4080,
     kicker: "09",
-    title: "Transfer posts to NetSuite",
-    short: "Post",
-    what: "With 14 place confirmations and 14 inspection matches, the simulation writes receipt TR-8841-N4 against WO-8841. That write is scripted. It does not call NetSuite.",
+    title: "Receipt seals",
+    short: "Receipt",
+    what: "With 14 place confirmations and 14 inspection matches, the simulation seals receipt TR-8841-N4 against WO-8841.",
     why: "The record waits until every proof line is met. Arrival, by itself, is not the receipt.",
   },
 ] as const;
@@ -572,7 +572,7 @@ function buildProof(
     {
       id: "wo",
       label: "Work order on the plane",
-      detail: "WO-8841 accepted into this simulation from a scripted NetSuite handoff.",
+      detail: "WO-8841 accepted onto this simulation’s clock.",
       met: orderMet,
       progress: orderMet ? "In" : "Arriving",
     },
@@ -606,8 +606,8 @@ function buildProof(
     },
     {
       id: "record",
-      label: "Simulated NetSuite receipt",
-      detail: "TR-8841-N4 against WO-8841. Scripted display only — no system of record is written.",
+      label: "Sealed receipt",
+      detail: "TR-8841-N4 against WO-8841. It appears only when every check above is met.",
       met: posted,
       progress: posted ? "TR-8841-N4" : "Waiting",
     },

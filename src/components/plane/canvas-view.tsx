@@ -341,14 +341,15 @@ function FloorCamera() {
       controls.update();
     } else if (state.follow) {
       tween.current = null;
-      const frame = floorShot(d);
+      const frame = floorShot(d, state.altitude);
       applying.current = true;
       if (state.reducedMotion) {
         applyShot(camera, controls, frame);
       } else {
-        const k = 1 - Math.exp(-capped * 2.5);
         desiredP.set(frame.px, frame.py, frame.pz);
         desiredT.set(frame.tx, frame.ty, frame.tz);
+        const dist = camera.position.distanceTo(desiredP);
+        const k = 1 - Math.exp(-capped * (dist > 6 ? 8 : 2.5));
         camera.position.lerp(desiredP, k);
         controls.target.lerp(desiredT, k);
       }
@@ -369,8 +370,8 @@ function FloorCamera() {
       controls.target.y = Math.min(2.4, Math.max(0.4, controls.target.y));
       controls.update();
     }
-    if (camera.position.y < 0.9) {
-      camera.position.y = 0.9;
+    if (camera.position.y < 0.45) {
+      camera.position.y = 0.45;
       controls.update();
     }
     const met = d.proof.reduce((n, item) => n + (item.met ? 1 : 0), 0);
@@ -395,10 +396,10 @@ function FloorCamera() {
       enablePan={false}
       enableDamping
       dampingFactor={0.08}
-      minPolarAngle={1.05}
-      maxPolarAngle={Math.PI / 2 + 0.28}
-      minDistance={2.2}
-      maxDistance={18}
+      minPolarAngle={0.42}
+      maxPolarAngle={Math.PI / 2 - 0.04}
+      minDistance={2.4}
+      maxDistance={46}
       target={[OPENING_SHOT.tx, OPENING_SHOT.ty, OPENING_SHOT.tz]}
     />
   );
@@ -421,38 +422,40 @@ class Boundary extends Component<{ children: ReactNode; onFail: () => void }, { 
 export function CanvasView({ onReady, onFail }: { onReady: () => void; onFail: () => void }) {
   return (
     <Boundary onFail={onFail}>
-      <div className="absolute inset-0 touch-none">
+      <div className="absolute inset-0 z-0 touch-none">
         <Canvas
           shadows
           camera={{ position: [OPENING_SHOT.px, OPENING_SHOT.py, OPENING_SHOT.pz], fov: 48, near: 0.1, far: 180 }}
           dpr={[1, 1.5]}
           gl={{ antialias: true, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
-            gl.setClearColor(palette.air);
+            gl.setClearColor("#0c1411");
             gl.shadowMap.type = PCFShadowMap;
-            gl.toneMappingExposure = 1.15;
+            gl.toneMappingExposure = 1.28;
             onReady();
           }}
         >
-          <color attach="background" args={[palette.air]} />
-          <fog attach="fog" args={[palette.air, 28, 78]} />
-          <hemisphereLight args={[palette.paper, palette.slab, 1.15]} />
-          <ambientLight intensity={0.55} />
+          <color attach="background" args={["#0c1411"]} />
+          <fog attach="fog" args={["#0c1411", 16, 62]} />
+          <hemisphereLight args={["#c5d5cc", "#1c2823", 0.45]} />
+          <ambientLight intensity={0.18} />
           <directionalLight
-            position={[12, 18, 10]}
-            intensity={2.4}
-            color={palette.paper}
+            position={[18, 26, 8]}
+            intensity={2.1}
+            color={"#f4efe4"}
             castShadow
             shadow-mapSize-width={1024}
             shadow-mapSize-height={1024}
             shadow-camera-near={2}
-            shadow-camera-far={70}
-            shadow-camera-left={-28}
-            shadow-camera-right={28}
-            shadow-camera-top={28}
-            shadow-camera-bottom={-28}
+            shadow-camera-far={80}
+            shadow-camera-left={-32}
+            shadow-camera-right={32}
+            shadow-camera-top={32}
+            shadow-camera-bottom={-32}
           />
-          <directionalLight position={[-12, 10, 14]} intensity={0.85} color={palette.paper} />
+          <directionalLight position={[-20, 12, -8]} intensity={0.85} color={"#7f9e96"} />
+          <pointLight position={[-21, 3.4, 4]} intensity={18} distance={16} color={palette.amber} />
+          <pointLight position={[25, 4.2, 13]} intensity={14} distance={14} color={palette.paper} />
           <Warehouse />
           <PathRibbon kind="rejected" />
           <PathRibbon kind="predicted" />

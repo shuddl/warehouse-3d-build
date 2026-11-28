@@ -3,7 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "shuddl Spatial Control Plane";
+const APP_NAME = "Get this built";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Simulated night-shift walkthrough of shuddl’s spatial control plane. One scenario clock drives the step, the machines, and the record.",
+          "A 60-day implementation for the workflow, system, or stalled project in a job posting. Not the permanent seat. A working system your people can operate and own.",
       },
       { name: "theme-color", content: "#101614" },
     ],
@@ -32,7 +32,7 @@ export const Route = createRootRoute({
     ],
   }),
   component: () => (
-    <html lang="en" className="antialiased" suppressHydrationWarning>
+    <html lang="en" className="scroll-pt-16 antialiased" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

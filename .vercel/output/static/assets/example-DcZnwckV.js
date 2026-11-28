@@ -1,0 +1,1 @@
+import{n as e}from"./with-selector-yadIMQE-.js";import{o as t,t as n}from"./stage-BfZxJHr4.js";import{t as r}from"./index-D9TGlqEp.js";var i=e();function a(e){let n=t.find(t=>t.id===e);return n?e===`post`?n.start+(n.end-n.start)*.55:n.start:0}function o(){let{at:e}=r.useSearch();return(0,i.jsx)(n,{cue:e?a(e):null})}export{o as component};

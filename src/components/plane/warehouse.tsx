@@ -101,15 +101,15 @@ export function Warehouse() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1, 0, 8]} receiveShadow>
         <planeGeometry args={[78, 46]} />
-        <meshStandardMaterial map={concrete} color={palette.paper} roughness={0.92} metalness={0} />
+        <meshStandardMaterial map={concrete} color={"#8a9a92"} roughness={0.48} metalness={0.22} />
       </mesh>
       {ZONES.map((zone) => (
         <mesh key={zone.id} position={[zone.x + zone.w / 2, 0.02, zone.z + zone.d / 2]} receiveShadow>
           <boxGeometry args={[zone.w, 0.03, zone.d]} />
           <meshStandardMaterial
             color={zone.kind === "lane" ? palette.laneLit : palette.slab}
-            roughness={0.88}
-            metalness={0}
+            roughness={zone.kind === "lane" ? 0.42 : 0.7}
+            metalness={zone.kind === "lane" ? 0.18 : 0.04}
           />
         </mesh>
       ))}
@@ -208,10 +208,13 @@ export function Warehouse() {
         [18, 4, 3.15],
         [24, 13, 3.15],
       ].map(([x, z, y]) => (
-        <mesh key={`${x}${z}`} position={[x, y, z]}>
-          <boxGeometry args={[1.4, 0.08, 0.18]} />
-          <meshStandardMaterial color={palette.paper} emissive={palette.paper} emissiveIntensity={0.35} />
-        </mesh>
+        <group key={`${x}${z}`}>
+          <mesh position={[x, y, z]}>
+            <boxGeometry args={[1.4, 0.08, 0.18]} />
+            <meshStandardMaterial color={palette.paper} emissive={palette.amber} emissiveIntensity={1.4} />
+          </mesh>
+          <pointLight position={[x, y - 0.6, z]} intensity={10} distance={8} color={palette.amber} />
+        </group>
       ))}
     </group>
   );
